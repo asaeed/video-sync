@@ -223,6 +223,25 @@ async function startRekordboxAdapter() {
   });
 }
 
+// The live console's files live in poc/ but are served at the site root: a path that isn't a repo file
+// (/, /app.mjs, /output.html) falls back to poc/. Old /poc/... URLs keep working because poc/ is a repo folder.
+const pocRoot = join(root, "poc");
+async function resolveFile(safePath, relativeRoute) {
+  const pocPath = normalize(join(pocRoot, relativeRoute));
+  const candidates = [safePath];
+  if (pocPath === pocRoot || pocPath.startsWith(`${pocRoot}${sep}`)) candidates.push(pocPath);
+  for (const candidate of candidates) {
+    try {
+      const candidateInfo = await stat(candidate);
+      const filePath = candidateInfo.isDirectory() ? join(candidate, "index.html") : candidate;
+      return { filePath, info: candidateInfo.isDirectory() ? await stat(filePath) : candidateInfo };
+    } catch {
+      // not here; try the next place
+    }
+  }
+  throw new Error("not found");
+}
+
 const server = createServer(async (request, response) => {
   const requestUrl = new URL(request.url, `http://${request.headers.host}`);
 
@@ -266,10 +285,6 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (requestUrl.pathname === "/") {
-    response.writeHead(302, { location: "/poc/", "cache-control": "no-store" }).end();
-    return;
-  }
   const route = requestUrl.pathname;
   const relativeRoute = decodeURIComponent(route).replace(/^\/+/, "");
   const safePath = normalize(join(root, relativeRoute));
@@ -279,9 +294,7 @@ const server = createServer(async (request, response) => {
   }
 
   try {
-    const routeInfo = await stat(safePath);
-    const filePath = routeInfo.isDirectory() ? join(safePath, "index.html") : safePath;
-    const info = routeInfo.isDirectory() ? await stat(filePath) : routeInfo;
+    const { filePath, info } = await resolveFile(safePath, relativeRoute);
     const headers = {
       "content-type": mime[extname(filePath)] || "application/octet-stream",
       "cache-control": "no-store",

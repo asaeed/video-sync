@@ -14,11 +14,11 @@ test("preflight distinguishes live, stale, manual, and replay input", () => {
 
 test("preflight separates local scene files from media needing a connection", () => {
   const result = sceneMediaPlan({ clips: [
-    { id: "one", src: "/poc/assets/one.mp4" },
-    { id: "two", src: "/poc/assets/one.mp4" },
+    { id: "one", src: "/assets/one.mp4" },
+    { id: "two", src: "/assets/one.mp4" },
     { id: "three", src: "https://archive.org/film.mp4" },
     { id: "four", src: "" },
-  ] }, "http://127.0.0.1:4316/poc/");
+  ] }, "http://127.0.0.1:4316/");
   assert.equal(result.localUrls.length, 1);
   assert.equal(result.remoteUrls.length, 1);
   assert.deepEqual(result.missingUrls, ["four"]);

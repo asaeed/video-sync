@@ -12,7 +12,7 @@ async function mockBridge(page: Page) {
     }
     (window as any).EventSource = TestBridge;
   });
-  await page.goto("/poc/");
+  await page.goto("/");
   await page.waitForFunction(() => Boolean((window as any).testBridge));
 }
 
@@ -45,7 +45,7 @@ async function savedDeck(page: Page, index = 0) {
 test("confirmed deck transport repairs inverted parity in console, projector, and after reload", async ({ page, context }) => {
   await mockBridge(page);
   const output = await context.newPage();
-  await output.goto("/poc/output.html");
+  await output.goto("/output.html");
   await emit(page, "controller-transport", { decks: [
     { deck: 1, known: true, playing: true }, { deck: 2, known: true, playing: false },
   ] });

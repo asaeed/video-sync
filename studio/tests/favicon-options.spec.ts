@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("Live Console and Scene Studio share one favicon shape in different colors", async ({ page }) => {
-  await page.goto("/poc/");
+  await page.goto("/");
   const liveHref = await page.locator('link[rel="icon"]').getAttribute("href");
   await page.goto("/studio/");
   const studioHref = await page.locator('link[rel="icon"]').getAttribute("href");

@@ -3,9 +3,9 @@ import { gunzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 
 test("records visual decisions and replays projector visuals without the bridge", async ({ page, context }) => {
-  await page.goto("/poc/");
+  await page.goto("/");
   const output = await context.newPage();
-  await output.goto("/poc/output.html");
+  await output.goto("/output.html");
   await page.locator("#session-record").click();
   await expect(page.locator("#session-record")).toHaveText("● Recording");
   await page.getByRole("button", { name: "Load deck 1" }).click();

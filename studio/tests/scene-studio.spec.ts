@@ -207,7 +207,7 @@ test("Loop Builder framing control matches the 16:9 projector output", async ({ 
 
 test("projector keeps the authored 16:9 frame when its window has another aspect ratio", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto("/poc/output.html");
+  await page.goto("/output.html");
   const frame = await page.locator(".output-stage").boundingBox();
   expect(frame).not.toBeNull();
   expect(frame!.width / frame!.height).toBeCloseTo(16 / 9, 1);
@@ -217,7 +217,7 @@ test("projector keeps the authored 16:9 frame when its window has another aspect
 
 test("live bridge drawer provides a non-mutating input and media preflight", async ({ page }) => {
   await page.route("**/api/bridge/events*", (route) => route.fulfill({ status: 200, contentType: "text/event-stream", body: "" }));
-  await page.goto("/poc/");
+  await page.goto("/");
   await expect(page.locator("#scene-catalog-count")).toContainText("playable now");
   await page.locator("#bridge-drawer-toggle").click();
   await expect(page.locator("#preflight-mode")).toHaveText("Manual / emulator");
@@ -239,7 +239,7 @@ test("preflight flags a queued scene with remote media as connection-dependent",
     localStorage.setItem("video-sync-scene-queue-v1", JSON.stringify({ items: [{ id: "remote-queue-item", sceneId: value.id, repetitions: 1 }], cursorIndex: 0, used: 0 }));
   }, scene);
   await page.route("**/api/bridge/events*", (route) => route.fulfill({ status: 200, contentType: "text/event-stream", body: "" }));
-  await page.goto("/poc/");
+  await page.goto("/");
   await expect(page.locator("#scene-catalog-count")).toContainText("playable now");
   await page.locator("#bridge-drawer-toggle").click();
   await expect(page.locator("#preflight-media-status")).toHaveText("Connection needed");
@@ -571,7 +571,7 @@ test("source mute and loop audition settings survive tab changes, scene changes,
 
 test("Live Console restores deck, queue, mixer, tempo, and FX state from local storage", async ({ page }) => {
   await page.route("**/api/bridge/events*", (route) => route.fulfill({ status: 200, contentType: "text/event-stream", body: "" }));
-  await page.goto("/poc/");
+  await page.goto("/");
   await expect(page.locator("#scene-catalog-count")).toContainText("playable now");
   await page.locator("#bpm").fill("123.45");
   await page.locator("#bpm").press("Tab");
@@ -1686,9 +1686,9 @@ test("Live Console loads multiple published scenes from the local server", async
   first.name = "Published Metropolis";
   second.name = "Published Moon";
   await page.route("**/api/studio/published", (route) => route.fulfill({ json: [first, second] }));
-  await page.goto("/poc/");
+  await page.goto("/");
   const names = await page.evaluate(async () => {
-    const { sceneById } = await import("/poc/scene-registry.mjs");
+    const { sceneById } = await import("/scene-registry.mjs");
     return [sceneById("metropolis-machine").name, sceneById("trip-to-the-moon").name];
   });
   expect(names).toEqual(["Published Metropolis", "Published Moon"]);
@@ -1801,9 +1801,9 @@ test("Live Console renderer reveals a covered lower lane at its correct media ti
     defaultLoopId: "song-default", cueBindings: [], advance: { afterSongs: 1 },
   };
   await page.addInitScript((published) => localStorage.setItem("video-sync-published-scene", JSON.stringify(published)), scene);
-  await page.goto("/poc/");
+  await page.goto("/");
   await page.evaluate(async () => {
-    const { VisualEngine } = await import("/poc/engine.mjs");
+    const { VisualEngine } = await import("/engine.mjs");
     const stage = document.createElement("div");
     document.body.append(stage);
     const engine = new VisualEngine(stage);

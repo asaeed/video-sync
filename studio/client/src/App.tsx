@@ -1540,7 +1540,7 @@ export function App() {
 
   return <div className="app-shell">
     <header className="app-header">
-      <a className="brand" href="/poc/"><span className="brand-mark">VS</span><div><strong>Scene Studio</strong><small>Video Sync authoring</small></div></a>
+      <a className="brand" href="/"><span className="brand-mark">VS</span><div><strong>Scene Studio</strong><small>Video Sync authoring</small></div></a>
       <nav className="workspace-tabs">{(["clips", "loops"] as Workspace[]).map((item, index) => <button key={item} className={workspace === item ? "active" : ""} onClick={() => setWorkspace(item)}><span>{index + 1}</span>{item === "clips" ? "Sources & Clips" : "Loop Builder"}</button>)}</nav>
       <div className="scene-current">
         <input className="project-name" aria-label="Scene title" title="Edit scene title" value={project.name} disabled={busy} onChange={(event) => editProject((draft) => { draft.name = event.target.value; })} />
